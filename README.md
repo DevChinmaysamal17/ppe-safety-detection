@@ -2,8 +2,6 @@
 
 Real-time detection of Personal Protective Equipment (PPE) and safety violations on industrial video and images. Two self-trained models (YOLOv8 and YOLO26) served through a FastAPI backend, with a React dashboard for live detection, model comparison and violation history.
 
-<!-- TODO: add a demo GIF or screenshot here, e.g. ![demo](paper_figures/demo.gif) -->
-
 ## Features
 
 - **Live video detection**: upload or pick a video, choose a model, and watch annotated detections with live stats.
@@ -14,12 +12,12 @@ Real-time detection of Personal Protective Equipment (PPE) and safety violations
 
 ## Models
 
-| Model | Base | File | mAP@0.5 | Notes |
-|---|---|---|---|---|
-| v1 | YOLOv8 | `models/version_1_yolov8.pt` | TODO | First trained version |
-| v2 (default) | YOLO26 | `models/version_2_yolov26.pt` | TODO | Improved self-trained model |
+| Model | Base | File | Precision | Recall | mAP@0.5 |
+|---|---|---|---|---|---|
+| v1 | YOLOv8 | `models/version_1_yolov8.pt` | 0.773 | **0.725** | 0.748 |
+| v2 (default) | YOLO26 | `models/version_2_yolov26.pt` | **0.795** | 0.704 | **0.763** |
 
-<!-- TODO: fill in mAP, precision and recall from your validation runs, plus epochs and image size. -->
+v2 improves mAP@0.5 and precision over v1, with slightly lower recall. <!-- TODO: state which split these were measured on (validation or test) -->
 
 Training details: <!-- TODO: dataset size, classes, epochs, image size, hardware -->
 
