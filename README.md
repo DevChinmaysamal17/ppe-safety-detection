@@ -1,93 +1,52 @@
-# 🦺 Industrial PPE Safety AI
+# PPE Monitor
 
-YOLOv8-based computer vision system that detects missing PPE and unsafe behavior on industrial sites, raises restricted-zone alerts, logs incidents, and scores risk on a live dashboard.
-
-> Built as a team semester project at Vishwakarma Institute of Technology (VIT), Pune.
-
-<!-- Add a demo GIF or screenshot here. -->
-<!-- ![Demo](docs/demo.gif) -->
-
-## What it does
-
-- **PPE detection:** detects whether workers are wearing required gear from video or camera feeds
-- **Unsafe behavior detection:** flags risky actions and violations
-- **Restricted-zone alerts:** triggers an alert when someone enters a defined danger zone
-- **Incident reporting:** logs violations with a timestamp
-- **Risk-scoring dashboard:** aggregates incidents into a risk score so problem areas are visible at a glance
-
-## How it works
+YOLOv8 PPE detection with a FastAPI backend and React (Vite) frontend.
 
 ```
-Camera / Video  →  YOLOv8 detection  →  Rule checks  →  Incident log  →  Dashboard
-                   (detector.py)        (PPE, zones)                      (static/index.html)
+backend/app/        FastAPI app (routes/, services/)
+backend/tests/      pytest suite (uses a fake YOLO, no weights needed)
+frontend/           React + Vite
+models/             put best.pt, ppe_yolov8.pt here
+data/               uploads, violation snapshots, ppe.db (git-ignored)
 ```
 
-## Tech stack
-
-`Python` `YOLOv8 (Ultralytics)` `OpenCV` `HTML/JS dashboard`
-<!-- edit: add the web framework main.py uses (FastAPI / Flask) -->
-
-## Getting started
+## Run
 
 ```bash
-git clone https://github.com/DevChinmaysamal17/industrial-ppe-safety-ai.git
-cd industrial-ppe-safety-ai
-
-python -m venv venv
-source venv/bin/activate
+# terminal 1: backend
+python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
+cd backend && uvicorn app.main:app --reload --port 8000
+# docs at http://localhost:8000/docs
 
-python main.py
+# terminal 2: frontend
+cd frontend && npm install && npm run dev
+# open http://localhost:5173
 ```
 
-The trained PPE model is included at `models/ppe_yolov8.pt`.
+## Pages
+- **Live video**: upload or pick a video, choose a model, watch annotated detections with live stats.
+- **Compare models**: the same video through two models side by side, plus same-image comparison.
+- **Image**: single image detection with a detections table.
+- **History**: every run is logged; violation snapshots are saved (one per ~3 s of video).
 
-## Model training
+## Config (env vars)
+| Var | Default | Meaning |
+|---|---|---|
+| `PPE_DEVICE` | auto (cuda, then mps, then cpu) | inference device |
+| `PPE_DEFAULT_MODEL` | `ppe_yolov8.pt` | model preselected in the UI |
+| `PPE_MAX_WIDTH` | `960` | frames wider than this are downscaled before inference |
+| `PPE_MAX_UPLOAD_MB` | `500` | upload size limit |
+| `PPE_MODELS_DIR` / `PPE_DATA_DIR` | `models/` / `data/` | locations |
+| `PPE_CORS_ORIGINS` | `http://localhost:5173,...` | comma-separated |
 
-The detector is a **YOLOv8s** model trained for **80 epochs**. Training outputs (curves, confusion matrices, validation predictions) are in [`results/`](results/).
+## What counts as a violation
+Any class whose name starts with `no`, `without` or `missing` followed by a space, `-` or `_`
+(e.g. `NO-Hardhat`, `NO-Safety Vest`). If your model names missing-PPE classes differently, edit
+`VIOLATION_RE` in `backend/app/services/detector.py`.
 
-<!-- Fill in: dataset name + source, and whether you trained it or adapted a public notebook. -->
-**Dataset:** _TBD (add name, source link, number of classes)_
-
-<p align="center">
-  <img src="results/runs/detect/yolov8s_ppe_css_80_epochs/results.png" width="48%" />
-  <img src="results/runs/detect/yolov8s_ppe_css_80_epochs/confusion_matrix_normalized.png" width="48%" />
-</p>
-
-<p align="center">
-  <img src="results/runs/detect/yolov8s_ppe_css_80_epochs/val_batch0_pred.jpg" width="60%" />
-</p>
-
-### Metrics
-
-<!-- Real numbers only, from results/runs/detect/yolov8s_ppe_css_80_epochs/results.csv -->
-| Metric | Value |
-|---|---|
-| mAP@0.5 | _TBD_ |
-| Precision | _TBD_ |
-| Recall | _TBD_ |
-
-## Project structure
-
+## Tests
+```bash
+pip install -r requirements-dev.txt
+cd backend && pytest
 ```
-industrial-ppe-safety-ai/
-├── main.py            # app entry point
-├── detector.py        # YOLOv8 detection + PPE/zone logic
-├── models/
-│   └── ppe_yolov8.pt  # trained PPE detection weights
-├── static/
-│   └── index.html     # dashboard UI
-├── results/           # training outputs: curves, confusion matrix, predictions
-├── data/              # sample inputs
-├── requirements.txt
-└── LICENSE
-```
-
-## Team
-
-Built by Chinmay Samal and teammates at VIT, Pune.
-<!-- Add teammates' names + GitHub links, and say which part you built. -->
-
-## License
-
-MIT

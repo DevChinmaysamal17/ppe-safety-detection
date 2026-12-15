@@ -1,42 +1,28 @@
-# Virtual environment
+# environments and dependencies
 venv/
 .venv/
-env/
-
-# Python
+node_modules/
 __pycache__/
-*.py[cod]
-*.pyo
-*.pyd
+*.pyc
 
-# Environment variables / secrets
+# secrets
 .env
-.env.*
-!.env.example
+*.env
 
-# macOS
+# dataset and user data
+package/
+data/uploads/
+data/snapshots/
+
+# training outputs and big files
+runs/
+all_models/
+video/
+videos/
+*.mp4
+*.avi
+
+# OS/editor
 .DS_Store
-
-# IDE
 .vscode/
 .idea/
-
-# Logs
-*.log
-
-# Testing / coverage
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Build
-build/
-dist/
-*.egg-info/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# YOLO / Ultralytics generated files
-runs/__pycache__/
-*.pyc

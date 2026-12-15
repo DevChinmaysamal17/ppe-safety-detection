@@ -1,0 +1,14 @@
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 14px 0; }
+input.num { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; width: 100%; }
+.switch { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+.chip.pick { cursor: pointer; opacity: .45; user-select: none; }
+.chip.pick.on { opacity: 1; border-color: var(--accent); }
+.actions { display: flex; gap: 10px; margin: 16px 0 8px; }
+.banner.ok { background: rgba(34, 197, 94, .1); border-color: #15803d; color: #86efac; }
+code { background: var(--bg); padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+.status { padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
+.status.sent { color: #86efac; border-color: #15803d; }
+.status.failed { color: #fca5a5; border-color: var(--bad); }
+.status.skipped, .status.pending { color: #fcd34d; border-color: #b45309; }
+.thumb { height: 44px; border-radius: 4px; display: block; }
