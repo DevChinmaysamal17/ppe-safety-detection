@@ -1,52 +1,105 @@
-# PPE Monitor
+# PPE Safety Detection
 
-YOLOv8 PPE detection with a FastAPI backend and React (Vite) frontend.
+Real-time detection of Personal Protective Equipment (PPE) and safety violations on industrial video and images. Two self-trained models (YOLOv8 and YOLO26) served through a FastAPI backend, with a React dashboard for live detection, model comparison and violation history.
+
+<!-- TODO: add a demo GIF or screenshot here, e.g. ![demo](paper_figures/demo.gif) -->
+
+## Features
+
+- **Live video detection**: upload or pick a video, choose a model, and watch annotated detections with live stats.
+- **Model comparison**: run the same video or image through two models side by side.
+- **Image detection**: single-image inference with a detections table.
+- **Violation history**: every run is logged, and violation snapshots are saved (roughly one per 3 seconds of video).
+- **Tested API**: pytest suite that runs against a fake YOLO, so no weights are needed in CI.
+
+## Models
+
+| Model | Base | File | mAP@0.5 | Notes |
+|---|---|---|---|---|
+| v1 | YOLOv8 | `models/version_1_yolov8.pt` | TODO | First trained version |
+| v2 (default) | YOLO26 | `models/version_2_yolov26.pt` | TODO | Improved self-trained model |
+
+<!-- TODO: fill in mAP, precision and recall from your validation runs, plus epochs and image size. -->
+
+Training details: <!-- TODO: dataset size, classes, epochs, image size, hardware -->
+
+The dataset is not included in this repository. <!-- TODO: add a link or source for the dataset -->
+
+## Tech Stack
+
+- **Model**: Ultralytics YOLO, OpenCV
+- **Backend**: FastAPI, Uvicorn, SQLite
+- **Frontend**: React, Vite
+- **Testing**: pytest
+
+## Project Structure
 
 ```
 backend/app/        FastAPI app (routes/, services/)
 backend/tests/      pytest suite (uses a fake YOLO, no weights needed)
-frontend/           React + Vite
-models/             put best.pt, ppe_yolov8.pt here
+frontend/           React + Vite dashboard
+models/             trained weights (version_1_yolov8.pt, version_2_yolov26.pt)
+paper_figures/      figures and results
 data/               uploads, violation snapshots, ppe.db (git-ignored)
 ```
 
-## Run
+## Getting Started
+
+### Backend
 
 ```bash
-# terminal 1: backend
-python -m venv venv && source venv/bin/activate
+python -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
-cd backend && uvicorn app.main:app --reload --port 8000
-# docs at http://localhost:8000/docs
-
-# terminal 2: frontend
-cd frontend && npm install && npm run dev
-# open http://localhost:5173
+cd backend
+uvicorn app.main:app --reload --port 8000
 ```
 
-## Pages
-- **Live video**: upload or pick a video, choose a model, watch annotated detections with live stats.
-- **Compare models**: the same video through two models side by side, plus same-image comparison.
-- **Image**: single image detection with a detections table.
-- **History**: every run is logged; violation snapshots are saved (one per ~3 s of video).
+Interactive API docs are available at http://localhost:8000/docs.
 
-## Config (env vars)
-| Var | Default | Meaning |
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
+
+> YOLO26 weights need a recent `ultralytics` release. If `version_2_yolov26.pt` fails to load, upgrade it with `pip install -U ultralytics`.
+
+## Configuration
+
+Set these as environment variables.
+
+| Variable | Default | Meaning |
 |---|---|---|
-| `PPE_DEVICE` | auto (cuda, then mps, then cpu) | inference device |
-| `PPE_DEFAULT_MODEL` | `ppe_yolov8.pt` | model preselected in the UI |
-| `PPE_MAX_WIDTH` | `960` | frames wider than this are downscaled before inference |
-| `PPE_MAX_UPLOAD_MB` | `500` | upload size limit |
-| `PPE_MODELS_DIR` / `PPE_DATA_DIR` | `models/` / `data/` | locations |
-| `PPE_CORS_ORIGINS` | `http://localhost:5173,...` | comma-separated |
+| `PPE_DEVICE` | auto (CUDA, then MPS, then CPU) | Inference device |
+| `PPE_DEFAULT_MODEL` | `version_2_yolov26.pt` | Model preselected in the UI |
+| `PPE_MAX_WIDTH` | `960` | Frames wider than this are downscaled before inference |
+| `PPE_MAX_UPLOAD_MB` | `500` | Upload size limit |
+| `PPE_MODELS_DIR` / `PPE_DATA_DIR` | `models/` / `data/` | Locations |
+| `PPE_CORS_ORIGINS` | `http://localhost:5173,...` | Comma-separated allowed origins |
 
-## What counts as a violation
-Any class whose name starts with `no`, `without` or `missing` followed by a space, `-` or `_`
-(e.g. `NO-Hardhat`, `NO-Safety Vest`). If your model names missing-PPE classes differently, edit
-`VIOLATION_RE` in `backend/app/services/detector.py`.
+## What Counts as a Violation
+
+Any detected class whose name starts with `no`, `without` or `missing`, followed by a space, `-` or `_` (for example `NO-Hardhat`, `NO-Safety Vest`). If your model names missing-PPE classes differently, edit `VIOLATION_RE` in `backend/app/services/detector.py`.
 
 ## Tests
+
 ```bash
 pip install -r requirements-dev.txt
-cd backend && pytest
+python -m pytest
 ```
+
+## Roadmap
+
+- Docker setup and CI pipeline
+- Hosted demo
+- Alerting on repeated violations
+
+## Author
+
+**Chinmay Samal**, B.Tech CSE (AI), VIT Pune
+GitHub: [DevChinmaysamal17](https://github.com/DevChinmaysamal17)
